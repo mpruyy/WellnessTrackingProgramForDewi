@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🌸 Wellness Journey – Dewi</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --pink-light: #fff0f6; --pink-soft: #ffd6e7; --pink-mid: #f783ac;
+    --pink-strong: #e64980; --pink-deep: #a61e4d; --white: #ffffff;
+    --border: #fce4ef; --text: #2d1320; --text-muted: #8c4060; --text-faint: #b87090;
+    --radius: 18px; --radius-sm: 12px; --radius-xs: 8px;
+    --font: 'DM Sans', sans-serif; --font-display: 'DM Serif Display', serif;
+  }
+  html { font-size: 15px; }
+  body { font-family: var(--font); background: #fdf0f5; color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+
+  #sync-badge { position:fixed; top:10px; right:10px; z-index:999; background:rgba(255,255,255,0.92); border:1px solid var(--border); border-radius:20px; padding:4px 11px; font-size:11px; font-family:var(--font); color:var(--text-muted); display:flex; align-items:center; gap:5px; backdrop-filter:blur(8px); transition:all 0.3s; }
+  #sync-badge.syncing { color:#1971c2; border-color:#90c4f8; }
+  #sync-badge.saved { color:#2b8a3e; border-color:#8ce99a; }
+  #sync-badge.error { color:#c92a2a; border-color:#ffa8a8; }
+  .sdot { width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
+  .sdot.pulse { animation:pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .header { background:linear-gradient(145deg,#ffe0ef 0%,#ffc8e0 70%,#ffb3d4 100%); padding:52px 20px 24px; position:relative; overflow:hidden; }
+  .header::before { content:''; position:absolute; top:-40px; right:-40px; width:160px; height:160px; background:rgba(255,255,255,0.2); border-radius:50%; }
+  .header-top { display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:1; margin-bottom:18px; }
+  .header h1 { font-family:var(--font-display); font-size:26px; color:#7a1230; line-height:1.2; }
+  .header-sub { font-size:12px; color:var(--pink-deep); margin-top:3px; }
+  .bmi-chip { background:rgba(255,255,255,0.72); border:1.5px solid rgba(255,255,255,0.9); border-radius:14px; padding:8px 14px; text-align:center; }
+  .bmi-num { display:block; font-size:22px; font-weight:700; color:var(--pink-deep); line-height:1; }
+  .bmi-lbl { font-size:10px; color:var(--pink-deep); opacity:0.8; margin-top:2px; }
+  .prog-wrap { position:relative; z-index:1; }
+  .prog-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .prog-lbl { font-size:11px; font-weight:600; color:var(--pink-deep); min-width:42px; }
+  .prog-lbl-r { min-width:52px; text-align:right; }
+  .prog-track { flex:1; background:rgba(255,255,255,0.45); border-radius:20px; height:7px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--pink-deep),var(--pink-strong)); transition:width 0.8s; }
+  .prog-fill-day { background:linear-gradient(90deg,var(--pink-mid),var(--pink-soft)); }
+
+  .nav-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(255,248,251,0.96); border-top:1px solid var(--border); display:flex; z-index:100; padding-bottom:env(safe-area-inset-bottom,0px); backdrop-filter:blur(10px); }
+  .nav-btn { flex:1; padding:10px 2px 8px; font-family:var(--font); font-size:9.5px; font-weight:600; color:var(--text-faint); background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; letter-spacing:0.01em; }
+  .nav-btn svg { width:22px; height:22px; stroke-width:1.8; stroke:currentColor; fill:none; }
+  .nav-btn.active { color:var(--pink-strong); }
+
+  .tab { display:none; padding:18px 16px; animation:fi 0.2s ease; }
+  .tab.active { display:block; }
+  @keyframes fi { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  .card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px; box-shadow:0 1px 8px rgba(230,73,128,0.06); }
+  .sec-title { font-size:13px; font-weight:700; color:var(--text); margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+  .sec-title svg { width:17px; height:17px; stroke:var(--pink-strong); fill:none; stroke-width:2; flex-shrink:0; }
+
+  .quote-box { background:linear-gradient(135deg,#ffe0ef,#ffd6e7); border:1px solid #ffb3d4; border-radius:var(--radius); padding:18px; text-align:center; margin-bottom:14px; }
+  .qmark { font-family:var(--font-display); font-size:36px; color:var(--pink-mid); line-height:0.8; display:block; margin-bottom:6px; }
+  .qtext { font-family:var(--font-display); font-style:italic; font-size:14px; color:var(--pink-deep); line-height:1.65; }
+
+  .alert { border-radius:var(--radius-sm); padding:11px 13px; font-size:12px; line-height:1.55; margin-bottom:12px; display:flex; gap:9px; align-items:flex-start; }
+  .alert svg { width:16px; height:16px; flex-shrink:0; margin-top:1px; fill:none; stroke-width:2; }
+  .ay { background:#fffbe6; border:1px solid #ffe066; color:#6b4800; }
+  .ay svg { stroke:#f59f00; }
+  .ab { background:#e8f3ff; border:1px solid #90c4f8; color:#174a8a; }
+  .ab svg { stroke:#339af0; }
+
+  .ci { display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid #fff0f6; cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .ci:last-child { border-bottom:none; padding-bottom:0; }
+  .ci:first-child { padding-top:0; }
+  .cc { width:24px; height:24px; border-radius:50%; border:2px solid var(--pink-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; background:white; transition:all 0.25s; }
+  .cc svg { width:13px; height:13px; stroke:white; fill:none; stroke-width:2.5; opacity:0; transition:opacity 0.2s; }
+  .ci.done .cc { background:linear-gradient(135deg,var(--pink-strong),var(--pink-mid)); border-color:var(--pink-strong); }
+  .ci.done .cc svg { opacity:1; }
+  .clbl { font-size:13px; color:var(--text); flex:1; line-height:1.3; }
+  .ci.done .clbl { text-decoration:line-through; color:var(--text-faint); }
+  .ctag { font-size:9.5px; font-weight:700; border-radius:20px; padding:2px 9px; text-transform:uppercase; flex-shrink:0; }
+  .t-pagi{background:#fff3bf;color:#b35a00} .t-siang{background:#d3f9d8;color:#1a6b2a}
+  .t-malam{background:#e5d9f9;color:#5236a8} .t-sport{background:#ffe0ef;color:#a61e4d}
+  .t-air{background:#d0ebff;color:#1356a0} .t-core{background:#ffd6e7;color:#8a1540}
+  .t-note{background:#d0ebff;color:#1356a0}
+
+  .wgrid { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .wcup { width:42px; height:42px; border-radius:var(--radius-xs); border:2px solid #cce5ff; background:white; font-size:20px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .wcup.filled { border-color:#1971c2; background:#dff0ff; }
+  .winfo { font-size:12px; color:var(--text-muted); margin-top:8px; }
+
+  .wrow { display:flex; gap:5px; align-items:flex-end; height:72px; margin-top:6px; }
+  .wcol { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; height:100%; justify-content:flex-end; }
+  .wbar { width:100%; border-radius:6px 6px 0 0; cursor:pointer; transition:height 0.4s; }
+  .wlbl { font-size:10px; color:var(--text-faint); font-weight:500; }
+
+  .mi { display:flex; gap:12px; align-items:flex-start; padding:13px 0; border-bottom:1px solid var(--pink-light); }
+  .mi:last-child { border-bottom:none; padding-bottom:0; }
+  .mi:first-child { padding-top:0; }
+  .mb { border-radius:var(--radius-xs); padding:7px 10px; text-align:center; min-width:62px; flex-shrink:0; }
+  .mt { font-size:12px; font-weight:700; color:white; display:block; }
+  .mn { font-size:9px; color:rgba(255,255,255,0.85); display:block; margin-top:1px; }
+  .md h4 { font-size:13px; font-weight:600; color:var(--text); margin-bottom:4px; }
+  .md p { font-size:12px; color:var(--text-muted); line-height:1.5; }
+  .pr { display:flex; gap:5px; flex-wrap:wrap; margin-top:7px; }
+  .pill { background:var(--pink-light); border:1px solid var(--pink-soft); border-radius:20px; padding:2px 9px; font-size:10px; color:var(--pink-strong); font-weight:600; }
+
+  .tr { display:flex; flex-wrap:wrap; gap:6px; }
+  .tbad { background:#fff0f0; color:#a61e4d; border-radius:20px; padding:4px 12px; font-size:11px; font-weight:600; }
+
+  .mgrid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+  .mbtn { background:white; border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:12px 8px; cursor:pointer; text-align:center; font-family:var(--font); }
+  .mbtn.am { border-color:var(--pink-strong); background:var(--pink-light); }
+  .mbtn .mn2 { font-size:12px; font-weight:700; color:var(--text); }
+  .mbtn .mph { font-size:11px; color:var(--pink-strong); margin-top:3px; }
+  .mbtn .mtg { font-size:10px; color:var(--text-muted); margin-top:2px; }
+
+  .rdbox { background:white; border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; }
+  .rdt { font-size:13px; font-weight:700; color:var(--text); margin-bottom:10px; }
+  .rdi { display:flex; gap:9px; margin-bottom:9px; align-items:flex-start; }
+  .rdd { width:7px; height:7px; border-radius:50%; background:var(--pink-strong); margin-top:5px; flex-shrink:0; }
+  .rdi p { font-size:12px; color:var(--text); line-height:1.55; }
+
+  .fgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .fc { background:white; border:1px solid var(--border); border-radius:var(--radius-sm); padding:13px; display:flex; align-items:center; gap:10px; }
+  .fe { font-size:26px; flex-shrink:0; }
+  .fn { font-size:13px; font-weight:600; color:var(--text); }
+  .fs { font-size:11px; color:#1a6b2a; font-weight:700; margin-top:2px; }
+  .fnt { font-size:10px; color:var(--text-faint); margin-top:2px; line-height:1.3; }
+
+  .fh { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .ficon { font-size:32px; }
+  .fh h3 { font-size:15px; font-weight:700; color:var(--text); }
+  .fh p { font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .ti { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--pink-light); align-items:flex-start; }
+  .ti:last-child { border-bottom:none; }
+  .te { font-size:15px; flex-shrink:0; margin-top:1px; }
+  .ti p { font-size:12px; color:var(--text); line-height:1.5; }
+  .ti strong { color:var(--pink-strong); font-weight:600; }
+  .egrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .ec { background:white; border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; }
+  .ec h5 { font-size:12px; font-weight:700; color:var(--text); margin-bottom:4px; }
+  .ec p { font-size:11px; color:var(--text-muted); line-height:1.4; }
+  .er { font-size:11px; font-weight:700; color:var(--pink-strong); margin-top:5px; }
+  .myc { background:white; border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:8px; border-left:3px solid var(--pink-strong); }
+  .myb { font-size:12px; color:#c92a2a; font-weight:700; margin-bottom:3px; }
+  .myg { font-size:12px; color:#1a6b2a; line-height:1.4; }
+
+  .rc { background:white; border:1px solid var(--border); border-radius:var(--radius); padding:13px 14px; margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+  .ri { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--pink-soft),var(--pink-mid)); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .rb h4 { font-size:13px; font-weight:600; color:var(--text); }
+  .rb p { font-size:11px; color:var(--text-muted); margin-top:2px; line-height:1.35; }
+  .rt { font-size:12px; font-weight:700; color:var(--pink-strong); white-space:nowrap; margin-left:auto; margin-right:8px; }
+  .tog { width:38px; height:22px; border-radius:20px; background:#f0d0e0; border:none; cursor:pointer; position:relative; transition:background 0.3s; flex-shrink:0; }
+  .tog.on { background:linear-gradient(90deg,var(--pink-strong),var(--pink-mid)); }
+  .tog::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; background:white; border-radius:50%; transition:left 0.3s; }
+  .tog.on::after { left:19px; }
+
+  .srow { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+  .sb { background:white; border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; text-align:center; }
+  .sn { font-size:24px; font-weight:700; color:var(--pink-strong); }
+  .sl { font-size:10px; color:var(--text-muted); margin-top:2px; }
+
+  .scrow { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--pink-light); font-size:12px; }
+  .scrow:last-child { border-bottom:none; }
+  .sca { color:var(--pink-strong); font-weight:700; }
+  .scr { color:var(--text-faint); }
+
+  .brst { width:100%; padding:12px; background:var(--pink-light); border:1.5px solid var(--pink-soft); border-radius:var(--radius-sm); color:var(--pink-strong); font-family:var(--font); font-size:13px; cursor:pointer; font-weight:600; margin-top:4px; }
+  .wlf { display:flex; gap:8px; margin-bottom:12px; }
+  .win { flex:1; border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; font-family:var(--font); font-size:14px; color:var(--text); background:white; outline:none; }
+  .win:focus { border-color:var(--pink-strong); }
+  .wsb { background:linear-gradient(135deg,var(--pink-strong),var(--pink-mid)); color:white; border:none; border-radius:var(--radius-sm); padding:10px 16px; font-family:var(--font); font-size:13px; font-weight:700; cursor:pointer; }
+  .le { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--pink-light); font-size:12px; }
+  .le:last-child { border-bottom:none; }
+  .ld { color:var(--text-muted); }
+  .lk { font-weight:700; color:var(--pink-deep); }
+  .ldd { color:#1a6b2a; font-size:11px; font-weight:700; }
+  .ldu { color:#c92a2a; font-size:11px; font-weight:700; }
+  .le0 { font-size:13px; color:var(--text-faint); text-align:center; padding:16px 0; }
+  .sep { height:1px; background:var(--pink-light); margin:12px 0; }
+</style>
+</head>
+<body>
+
+<div id="sync-badge"><span class="sdot" id="sdot"></span><span id="stxt">Menyambung...</span></div>
+
+<div class="header">
+  <div class="header-top">
+    <div><h1>🌸 Wellness Journey</h1><p class="header-sub" id="today-str">Perjalanan menuju versi terbaikmu</p></div>
+    <div class="bmi-chip"><span class="bmi-num" id="bmi-now">20.7</span><span class="bmi-lbl">BMI sekarang</span></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-row"><span class="prog-lbl">53 kg</span><div class="prog-track"><div class="prog-fill" id="prog-weight" style="width:0%"></div></div><span class="prog-lbl prog-lbl-r">47 kg 🎯</span></div>
+    <div class="prog-row"><span class="prog-lbl" style="font-size:10px;color:rgba(166,30,77,0.75);">Hari ini</span><div class="prog-track"><div class="prog-fill prog-fill-day" id="prog-day" style="width:0%"></div></div><span class="prog-lbl prog-lbl-r" id="prog-day-pct" style="font-size:10px;">0%</span></div>
+  </div>
+</div>
+
+<div id="tab-hari" class="tab active">
+  <div class="quote-box"><span class="qmark">"</span><p class="qtext" id="quote-hari">...</p></div>
+  <div class="alert ay"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><span>BMI 53 kg = 20.7 (normal). Target 47 kg = BMI 18.4. Turun maks 0.5 kg/minggu!</span></div>
+  <div class="sec-title"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Checklist Harian</div>
+  <div class="card" id="checklist-wrap"></div>
+  <div class="sec-title" style="margin-top:4px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l3 3"/></svg>Tracker Air (2L / hari)</div>
+  <div class="card"><div class="wgrid" id="water-grid"></div><p class="winfo" id="water-info">0 / 8 gelas · 0 ml</p></div>
+  <div class="sec-title" style="margin-top:4px;"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Olahraga Minggu Ini</div>
+  <div class="card"><div class="wrow" id="week-chart"></div><p style="font-size:11px;color:var(--text-faint);text-align:center;margin-top:10px;">Target 5x/minggu · Ketuk hari untuk tandai ✓</p></div>
+</div>
+
+<div id="tab-makan" class="tab">
+  <div class="sec-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Jadwal Makan Harian</div>
+  <div class="card">
+    <div class="mi"><div class="mb" style="background:linear-gradient(135deg,#ffadd2,#f783ac)"><span class="mt">07:30</span><span class="mn">Sarapan</span></div><div class="md"><h4>Sarapan Bergizi</h4><p>Oatmeal/nasi merah + 1 telur rebus + buah rendah gula. <em>(telur maks 3/minggu)</em></p><div class="pr"><span class="pill">Protein ↑</span><span class="pill">~350 kkal</span></div></div></div>
+    <div class="mi"><div class="mb" style="background:linear-gradient(135deg,#fcc2d7,#e64980)"><span class="mt">09:30</span><span class="mn">Snack</span></div><div class="md"><h4>Camilan Pagi</h4><p>Greek yogurt low-fat 100g + buah kecil atau kacang tanpa garam.</p><div class="pr"><span class="pill">Probiotik</span><span class="pill">~150 kkal</span></div></div></div>
+    <div class="mi"><div class="mb" style="background:linear-gradient(135deg,#e64980,#a61e4d)"><span class="mt">12:30</span><span class="mn">Makan Siang</span></div><div class="md"><h4>Makan Siang Seimbang</h4><p>Nasi merah ½ centong + ayam/ikan/tempe/tahu + sayur tumis/rebus</p><div class="pr"><span class="pill">Karbo</span><span class="pill">Protein</span><span class="pill">~450 kkal</span></div></div></div>
+    <div class="mi"><div class="mb" style="background:linear-gradient(135deg,#fcc2d7,#f783ac)"><span class="mt">15:30</span><span class="mn">Snack</span></div><div class="md"><h4>Camilan Sore</h4><p>Buah potong atau tempe/tahu kecil + kopi tanpa gula (jika lambung aman).</p><div class="pr"><span class="pill">Vitamin</span><span class="pill">~100 kkal</span></div></div></div>
+    <div class="mi"><div class="mb" style="background:linear-gradient(135deg,#9c4068,#6a2040)"><span class="mt">18:30</span><span class="mn">Makan Malam</span></div><div class="md"><h4>Makan Malam Ringan</h4><p>Sedikit/skip nasi merah + protein (ikan/ayam tanpa kulit) + banyak sayur rebus.</p><div class="pr"><span class="pill">Protein ↑</span><span class="pill">~300 kkal</span></div></div></div>
+  </div>
+  <div class="sec-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Hindari</div>
+  <div class="card"><div class="tr"><span class="tbad">Santan</span><span class="tbad">Tepung olahan</span><span class="tbad">Minuman manis</span><span class="tbad">Junk food</span><span class="tbad">Daging merah berlebih</span><span class="tbad">Jeroan</span><span class="tbad">Makanan asin/sodium tinggi</span></div></div>
+</div>
+
+<div id="tab-fokus" class="tab">
+  <div class="alert ab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span><b>Catatan ilmiah:</b> Spot reduction tidak bisa dilakukan. Lemak berkurang menyeluruh. Yang bisa: kencangkan otot + kurangi retensi air.</span></div>
+  <div class="card">
+    <div class="fh"><span class="ficon">🫃</span><div><h3>Mengecilkan Perut</h3><p>Diet anti-bloat + latihan core</p></div></div>
+    <div class="ti"><span class="te">🧂</span><p><strong>Kurangi sodium</strong> — kecap, saus botolan, kerupuk, mi instan bikin perut menahan air.</p></div>
+    <div class="ti"><span class="te">🌿</span><p><strong>Hindari pemicu gas:</strong> kol mentah, kacang polong, minuman bersoda.</p></div>
+    <div class="ti"><span class="te">🕐</span><p><strong>Makan perlahan</strong> — menelan cepat bikin udara masuk ke usus.</p></div>
+    <div class="ti"><span class="te">🍵</span><p><strong>Teh jahe/peppermint</strong> 1 cangkir/hari — bantu pencernaan.</p></div>
+    <div class="sep"></div>
+    <div class="egrid">
+      <div class="ec"><h5>🧘 Plank</h5><p>Posisi push-up, tahan tubuh lurus.</p><div class="er">3 set × 20–30 dtk</div></div>
+      <div class="ec"><h5>🦵 Leg Raise</h5><p>Berbaring, angkat kaki lurus ke atas.</p><div class="er">3 set × 10–12 rep</div></div>
+      <div class="ec"><h5>🌀 Bicycle Crunch</h5><p>Gerakan kayuh sepeda sambil berbaring.</p><div class="er">3 set × 15 rep</div></div>
+      <div class="ec"><h5>🐱 Cat-Cow Stretch</h5><p>Gerakan yoga melenturkan punggung.</p><div class="er">10 rep tiap pagi</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="fh"><span class="ficon">😊</span><div><h3>Mengecilkan Pipi</h3><p>Retensi air + faktor genetik</p></div></div>
+    <div class="ti"><span class="te">🧂</span><p><strong>Kurangi sodium drastis</strong> — penyebab utama wajah bengkak.</p></div>
+    <div class="ti"><span class="te">💧</span><p><strong>Minum 2L air/hari</strong> — minum cukup justru kurangi retensi air.</p></div>
+    <div class="ti"><span class="te">😴</span><p><strong>Tidur 7–9 jam</strong> — kurang tidur → kortisol naik → wajah puffy.</p></div>
+    <div class="sep"></div>
+    <div class="egrid">
+      <div class="ec"><h5>😮 Cheek Puff</h5><p>Tiup udara ke pipi bergantian.</p><div class="er">10x, 2x sehari</div></div>
+      <div class="ec"><h5>😁 Wide Smile</h5><p>Senyum lebar, tahan 10 detik.</p><div class="er">10x, pagi & malam</div></div>
+      <div class="ec"><h5>😶 Jaw Clench</h5><p>Katupkan rahang lembut, tahan 5 dtk.</p><div class="er">10 rep, 2x sehari</div></div>
+      <div class="ec"><h5>🐟 Fish Face</h5><p>Hisap pipi ke dalam, tahan 5 dtk.</p><div class="er">10x, 2x sehari</div></div>
+    </div>
+  </div>
+  <div class="myc"><div class="myb">❌ "Banyak sit-up = perut rata"</div><div class="myg">✅ Sit-up hanya melatih otot. Cardio + defisit kalori ringan yang efektif.</div></div>
+  <div class="myc"><div class="myb">❌ "Kurangi minum biar wajah tidak bengkak"</div><div class="myg">✅ Justru sebaliknya — kurang minum bikin tubuh makin menahan air.</div></div>
+</div>
+
+<div id="tab-roadmap" class="tab">
+  <div class="sec-title"><svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Roadmap 3 Bulan</div>
+  <div class="mgrid">
+    <button class="mbtn am" onclick="showMonth(1,this)"><div class="mn2">Bulan 1</div><div class="mph">🌱 Adaptasi</div><div class="mtg">53→52 kg</div></button>
+    <button class="mbtn" onclick="showMonth(2,this)"><div class="mn2">Bulan 2</div><div class="mph">💪 Intensif</div><div class="mtg">52→50 kg</div></button>
+    <button class="mbtn" onclick="showMonth(3,this)"><div class="mn2">Bulan 3</div><div class="mph">🚀 Lanjutan</div><div class="mtg">50→48.5 kg</div></button>
+  </div>
+  <div class="rdbox" id="roadmap-box"></div>
+  <div class="sec-title" style="margin-top:14px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Jadwal Olahraga</div>
+  <div class="card">
+    <div class="scrow"><span>Senin, Rabu, Jumat</span><span class="sca">Jalan santai + Core 15 mnt</span></div>
+    <div class="scrow"><span>Selasa, Kamis</span><span class="sca">Sepeda/Treadmill 30–60 mnt</span></div>
+    <div class="scrow"><span>Sabtu, Minggu</span><span class="scr">Istirahat / jalan ringan</span></div>
+  </div>
+</div>
+
+<div id="tab-buah" class="tab">
+  <div class="sec-title"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 017 7c0 5.25-7 13-7 13S5 14.25 5 9a7 7 0 017-7z"/></svg>✅ Aman Dikonsumsi</div>
+  <div class="fgrid" style="margin-bottom:12px;">
+    <div class="fc"><span class="fe">🍉</span><div><div class="fn">Semangka</div><div class="fs">~6g/100g</div><div class="fnt">Tinggi air</div></div></div>
+    <div class="fc"><span class="fe">🥑</span><div><div class="fn">Alpukat</div><div class="fs">~0.7g/100g</div><div class="fnt">Gula terendah!</div></div></div>
+    <div class="fc"><span class="fe">🍓</span><div><div class="fn">Stroberi</div><div class="fs">~5g/100g</div><div class="fnt">Bagus + greek yogurt</div></div></div>
+    <div class="fc"><span class="fe">🫐</span><div><div class="fn">Raspberry</div><div class="fs">~4.4g/100g</div><div class="fnt">Serat tertinggi</div></div></div>
+    <div class="fc"><span class="fe">🫐</span><div><div class="fn">Blackberry</div><div class="fs">~4.9g/100g</div><div class="fnt">Antioksidan tinggi</div></div></div>
+    <div class="fc"><span class="fe">🐉</span><div><div class="fn">Buah Naga Putih</div><div class="fs">~7.6g/100g</div><div class="fnt">Pilih yang putih</div></div></div>
+    <div class="fc"><span class="fe">🍈</span><div><div class="fn">Melon</div><div class="fs">~8g/100g</div><div class="fnt">Anti-bloat</div></div></div>
+    <div class="fc"><span class="fe">🍑</span><div><div class="fn">Pepaya</div><div class="fs">~8g/100g</div><div class="fnt">Bantu pencernaan</div></div></div>
+    <div class="fc"><span class="fe">⭐</span><div><div class="fn">Belimbing</div><div class="fs">~4g/100g</div><div class="fnt">Sangat rendah gula!</div></div></div>
+    <div class="fc"><span class="fe">🍊</span><div><div class="fn">Jeruk</div><div class="fs">~9g/100g</div><div class="fnt">Vitamin C tinggi</div></div></div>
+    <div class="fc"><span class="fe">🍐</span><div><div class="fn">Jambu Biji</div><div class="fs">~9g/100g</div><div class="fnt">Serat + vit C terbaik</div></div></div>
+    <div class="fc"><span class="fe">🍐</span><div><div class="fn">Pir</div><div class="fs">~10g/100g</div><div class="fnt">Bikin kenyang lama</div></div></div>
+  </div>
+  <div class="sec-title"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>⚠️ Batasi Porsi</div>
+  <div class="fgrid" style="margin-bottom:12px;">
+    <div class="fc"><span class="fe">🍍</span><div><div class="fn">Nanas</div><div class="fs">~13g/100g</div><div class="fnt">Maks ~80g, jangan dijus</div></div></div>
+    <div class="fc"><span class="fe">🌵</span><div><div class="fn">Sirsak</div><div class="fs">~13–15g/100g</div><div class="fnt">Porsi kecil, jangan +gula</div></div></div>
+    <div class="fc"><span class="fe">🐉</span><div><div class="fn">Buah Naga Merah</div><div class="fs">~11.5g/100g</div><div class="fnt">Maks ½ buah sedang</div></div></div>
+    <div class="fc"><span class="fe">🫐</span><div><div class="fn">Blueberry</div><div class="fs">~10g/100g</div><div class="fnt">Antioksidan tinggi</div></div></div>
+  </div>
+  <div class="alert ay"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><div><b>Hindari ❌</b><div class="tr" style="margin-top:6px;"><span class="tbad">Mangga ~14g</span><span class="tbad">Anggur ~16g</span><span class="tbad">Rambutan ~16g</span><span class="tbad">Pisang matang ~17g</span><span class="tbad">Sawo ~20g</span><span class="tbad">Durian ~27g</span></div></div></div>
+</div>
+
+<div id="tab-progres" class="tab">
+  <div class="sec-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Catat Berat Badan</div>
+  <div class="card">
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Catat 1x seminggu, pagi hari setelah bangun</p>
+    <div class="wlf"><input class="win" type="number" id="weight-input" placeholder="Contoh: 52.5" step="0.1" min="40" max="70"><button class="wsb" onclick="saveWeight()">Simpan</button></div>
+    <div id="weight-log-list"><p class="le0">Belum ada catatan. Yuk mulai catat!</p></div>
+  </div>
+  <div class="sec-title"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Grafik Berat Badan</div>
+  <div class="card"><canvas id="weight-chart" height="160" style="width:100%;"></canvas><p style="font-size:11px;color:var(--text-faint);text-align:center;margin-top:8px;">Garis merah = target 47 kg</p></div>
+  <div class="sec-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Berapa Lama Lagi?</div>
+  <div class="card" id="eta-box"><p style="font-size:13px;color:var(--text-muted);text-align:center;">Catat minimal 2 berat badan untuk melihat estimasi.</p></div>
+</div>
+
+<div id="tab-reminder" class="tab">
+  <div class="sec-title"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>Pengingat Harian</div>
+  <div id="rem-list"></div>
+  <div class="sep"></div>
+  <div class="sec-title"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Pencapaianmu</div>
+  <div class="srow">
+    <div class="sb"><div class="sn" id="st-streak">0</div><div class="sl">Streak 🔥</div></div>
+    <div class="sb"><div class="sn" id="st-sport">0</div><div class="sl">Olahraga minggu ini</div></div>
+    <div class="sb"><div class="sn" id="st-tasks">0</div><div class="sl">Checklist selesai</div></div>
+  </div>
+  <button class="brst" onclick="doReset()">🔄 Reset Hari Baru (+1 Streak)</button>
+  <div class="sep"></div>
+  <div class="quote-box"><span class="qmark">"</span><p class="qtext" id="quote-rem">...</p></div>
+</div>
+
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="goTab('hari',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Hari Ini</button>
+  <button class="nav-btn" onclick="goTab('makan',this)"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>Makan</button>
+  <button class="nav-btn" onclick="goTab('fokus',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Fokus</button>
+  <button class="nav-btn" onclick="goTab('roadmap',this)"><svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Roadmap</button>
+  <button class="nav-btn" onclick="goTab('buah',this)"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 017 7c0 5.25-7 13-7 13S5 14.25 5 9a7 7 0 017-7z"/></svg>Buah</button>
+  <button class="nav-btn" onclick="goTab('progres',this)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progres</button>
+  <button class="nav-btn" onclick="goTab('reminder',this)"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>Pengingat</button>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const FC = { apiKey:"AIzaSyD6yF1EtstzT9YpC2ljygRjgq_dQz74LmM", authDomain:"wellness-dewi.firebaseapp.com", projectId:"wellness-dewi", storageBucket:"wellness-dewi.firebasestorage.app", messagingSenderId:"798351821858", appId:"1:798351821858:web:86c7336ad79c6513a4ce7b" };
+const app = initializeApp(FC);
+const db = getFirestore(app);
+const REF = doc(db, "wellness", "dewi");
+function sb(state,txt){ const b=document.getElementById('sync-badge'),d=document.getElementById('sdot'),t=document.getElementById('stxt'); b.className=state; d.className='sdot'+(state==='syncing'?' pulse':''); t.textContent=txt; }
+let st=null;
+window.syncToCloud = async function(data){ clearTimeout(st); st=setTimeout(async()=>{ sb('syncing','Menyimpan...'); try{ await setDoc(REF,data,{merge:true}); sb('saved','Tersimpan ✓'); setTimeout(()=>sb('','Sinkron'),2000); }catch(e){ sb('error','Gagal simpan'); } },800); };
+try{ const snap=await getDoc(REF); if(snap.exists()){ const d=snap.data(); if(d.checkState)window._fbC=d.checkState; if(d.waterCount!==undefined)window._fbW=d.waterCount; if(d.sportDays)window._fbS=d.sportDays; if(d.streak!==undefined)window._fbSt=d.streak; if(d.weightLog)window._fbWL=d.weightLog; } }catch(e){}
+sb('saved','Terhubung ✓'); setTimeout(()=>sb('','Sinkron'),2000);
+window._fbReady=true; document.dispatchEvent(new Event('fb-ready'));
+</script>
+
+<script>
+const CL=[
+  {t:"Sarapan sehat (07:30)",tag:"pagi",tc:"t-pagi"},
+  {t:"Camilan pagi sehat (09:30)",tag:"pagi",tc:"t-pagi"},
+  {t:"Makan siang seimbang (12:30)",tag:"siang",tc:"t-siang"},
+  {t:"Cek jatah telur minggu ini (maks 3)",tag:"note",tc:"t-note"},
+  {t:"Minum air 2 liter hari ini",tag:"air",tc:"t-air"},
+  {t:"Camilan sore buah/tempe (15:30)",tag:"siang",tc:"t-siang"},
+  {t:"Olahraga cardio 30–60 menit",tag:"sport",tc:"t-sport"},
+  {t:"Latihan core 15 mnt (plank, leg raise)",tag:"core",tc:"t-core"},
+  {t:"Facial exercise pagi & malam",tag:"core",tc:"t-core"},
+  {t:"Makan malam ringan sebelum 19:00",tag:"malam",tc:"t-malam"},
+  {t:"Tidak makan setelah makan malam",tag:"malam",tc:"t-malam"},
+  {t:"Tidur 7–9 jam malam ini",tag:"malam",tc:"t-malam"},
+];
+const REM=[
+  {em:"⏰",lb:"Bangun & Sarapan",ti:"07:30",ds:"Waktunya sarapan bergizi!"},
+  {em:"🥛",lb:"Camilan Pagi",ti:"09:30",ds:"Greek yogurt atau susu low-fat 100ml"},
+  {em:"🍱",lb:"Makan Siang",ti:"12:30",ds:"Nasi merah + protein + sayur. Jangan skip!"},
+  {em:"💧",lb:"Pengingat Minum Air",ti:"14:00",ds:"Sudah minum cukup air hari ini?"},
+  {em:"🏃",lb:"Olahraga + Core!",ti:"16:00",ds:"Cardio 30–60 mnt lalu plank 15 mnt"},
+  {em:"😊",lb:"Facial Exercise Sore",ti:"17:00",ds:"Cheek puff, fish face — 10x masing-masing"},
+  {em:"🍽️",lb:"Makan Malam",ti:"18:30",ds:"Makan terakhir hari ini!"},
+  {em:"🌙",lb:"Persiapan Tidur",ti:"21:00",ds:"Facial exercise malam & kurangi layar HP"},
+  {em:"😴",lb:"Waktu Tidur",ti:"22:00",ds:"8 jam tidur = pemulihan optimal!"},
+];
+const QT=["Tubuh sehatmu adalah hadiah terbaik yang bisa kamu berikan pada dirimu sendiri.","Setiap pilihan makan sehat adalah bentuk cinta pada dirimu sendiri.","Konsistensi kecil setiap hari menciptakan perubahan besar.","Kamu tidak perlu sempurna, kamu hanya perlu konsisten.","Tidur cukup, makan bergizi, gerak aktif — itu resep bahagiamu.","Satu langkah kecil hari ini = satu langkah lebih dekat ke versi terbaikmu.","Wajahmu bersinar ketika tubuhmu sehat dan pikiranmu tenang.","Perubahan terbaik datang dari kebiasaan kecil yang dilakukan setiap hari."];
+const RM={1:{t:"Bulan 1 – Adaptasi (53→52 kg)",i:["Minggu 1–2: Kebiasaan makan teratur. Kurangi sodium (kecap, saus, mi instan).","Minggu 1–2: Olahraga 3x/minggu jalan santai 20–30 mnt + plank 3×20 dtk.","Minggu 3–4: Tambah olahraga 4x/minggu + leg raise & bicycle crunch.","Telur maks 3 butir/minggu — ganti dengan tempe, tahu, ikan, ayam.","Target: 0.5–1 kg/bulan. Jangan paksa lebih cepat!"]},2:{t:"Bulan 2 – Intensif (52→50 kg)",i:["Olahraga 5x/minggu: 3x cardio + core 15 mnt setelahnya.","Porsi nasi malam dikurangi 25–30% atau diganti lebih banyak sayur.","Protein setiap makan: ayam, ikan, tempe, tahu bergantian.","Snack sore: buah rendah gula SAJA. Tidak ada gorengan/jajanan manis.","Target: 1–2 kg di bulan ini."]},3:{t:"Bulan 3 – Lanjutan (50→48.5 kg)",i:["Pertahankan semua kebiasaan dari bulan 1–2!","Tingkatkan plank ke 45–60 dtk per set jika sudah terbiasa.","Fokus kualitas tidur: jadwal konsisten setiap malam.","Makan malam: protein + sayur saja, skip karbohidrat.","Total 3 bulan: turun ~4.5 kg. Sisa dilanjutkan bulan 4–5."]}};
+
+function ls(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let cS=ls('wj_c',{}),wC=ls('wj_w',0),spD=ls('wj_sp',[false,false,false,false,false,false,false]),rS=ls('wj_r',{}),str=ls('wj_st',0),wL=ls('wj_wl',[]);
+
+document.addEventListener('fb-ready',()=>{
+  if(window._fbC){cS=window._fbC;ss('wj_c',cS);}
+  if(window._fbW!==undefined){wC=window._fbW;ss('wj_w',wC);}
+  if(window._fbS){spD=window._fbS;ss('wj_sp',spD);}
+  if(window._fbSt!==undefined){str=window._fbSt;ss('wj_st',str);}
+  if(window._fbWL){wL=window._fbWL;ss('wj_wl',wL);}
+  bC();bW();bSp();rWL();uS();
+  if(wL.length){const l=wL[wL.length-1];uBMI(l.kg);uWP(l.kg);}
+});
+
+function gcd(){return{checkState:cS,waterCount:wC,sportDays:spD,streak:str,weightLog:wL,lu:new Date().toISOString()};}
+function goTab(n,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');el.classList.add('active');if(n==='progres')rWC();}
+function setDate(){const d=new Date(),dy=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],mo=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];document.getElementById('today-str').textContent=`${dy[d.getDay()]}, ${d.getDate()} ${mo[d.getMonth()]} ${d.getFullYear()}`;}
+function bC(){const w=document.getElementById('checklist-wrap');w.innerHTML='';CL.forEach((it,i)=>{const dn=!!cS[i],d=document.createElement('div');d.className='ci'+(dn?' done':'');d.onclick=()=>tC(i);d.innerHTML=`<div class="cc"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="clbl">${it.t}</span><span class="ctag ${it.tc}">${it.tag}</span>`;w.appendChild(d);});uDP();uS();}
+function tC(i){cS[i]=!cS[i];ss('wj_c',cS);bC();if(window.syncToCloud)window.syncToCloud(gcd());}
+function uDP(){const dn=Object.values(cS).filter(Boolean).length,p=Math.round((dn/CL.length)*100);document.getElementById('prog-day').style.width=p+'%';document.getElementById('prog-day-pct').textContent=p+'%';}
+function bW(){const g=document.getElementById('water-grid');g.innerHTML='';for(let i=0;i<8;i++){const d=document.createElement('div');d.className='wcup'+(i<wC?' filled':'');d.textContent=i<wC?'💧':'🫙';d.onclick=()=>tW(i);g.appendChild(d);}document.getElementById('water-info').textContent=`${wC} / 8 gelas · ${wC*250} ml`;}
+function tW(i){wC=(i<wC)?i:i+1;ss('wj_w',wC);bW();if(window.syncToCloud)window.syncToCloud(gcd());}
+function bSp(){const dy=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],c=document.getElementById('week-chart');c.innerHTML='';dy.forEach((d,i)=>{const col=document.createElement('div');col.className='wcol';const h=spD[i]?52:8;col.innerHTML=`<div class="wbar" style="height:${h}px;background:${spD[i]?'linear-gradient(180deg,#e64980,#ffd6e7)':'#fff0f6'};border:1.5px solid #fce4ef;" onclick="tSp(${i})"></div><span class="wlbl">${d}</span>`;c.appendChild(col);});}
+function tSp(i){spD[i]=!spD[i];ss('wj_sp',spD);bSp();uS();if(window.syncToCloud)window.syncToCloud(gcd());}
+function showMonth(n,el){document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('am'));el.classList.add('am');const d=RM[n];document.getElementById('roadmap-box').innerHTML=`<div class="rdt">${d.t}</div>`+d.i.map(it=>`<div class="rdi"><div class="rdd"></div><p>${it}</p></div>`).join('');}
+function bR(){const c=document.getElementById('rem-list');c.innerHTML='';REM.forEach((r,i)=>{const on=rS[i]!==false,d=document.createElement('div');d.className='rc';d.innerHTML=`<div class="ri">${r.em}</div><div class="rb"><h4>${r.lb}</h4><p>${r.ds}</p></div><span class="rt">${r.ti}</span><button class="tog ${on?'on':''}" onclick="tR(${i},this)"></button>`;c.appendChild(d);});}
+function tR(i,b){rS[i]=!rS[i];ss('wj_r',rS);b.classList.toggle('on');}
+function uS(){const dn=Object.values(cS).filter(Boolean).length;document.getElementById('st-tasks').textContent=dn;document.getElementById('st-sport').textContent=spD.filter(Boolean).length;document.getElementById('st-streak').textContent=str;}
+function doReset(){if(confirm('Reset checklist hari ini?\nStreak bertambah +1! 🔥')){cS={};wC=0;ss('wj_c',{});ss('wj_w',0);str++;ss('wj_st',str);bC();bW();uS();if(window.syncToCloud)window.syncToCloud(gcd());}}
+function saveWeight(){const inp=document.getElementById('weight-input'),val=parseFloat(inp.value);if(isNaN(val)||val<30||val>200){alert('Masukkan berat badan yang valid');return;}const d=new Date(),ds=`${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;wL.push({date:ds,kg:val,ts:d.getTime()});ss('wj_wl',wL);inp.value='';rWL();rWC();uBMI(val);uWP(val);if(window.syncToCloud)window.syncToCloud(gcd());}
+function rWL(){const c=document.getElementById('weight-log-list');if(!wL.length){c.innerHTML='<p class="le0">Belum ada catatan. Yuk mulai catat!</p>';return;}const rv=[...wL].reverse();c.innerHTML=rv.map((e,i,a)=>{const pr=a[i+1];let df='';if(pr){const d=(e.kg-pr.kg).toFixed(1);df=d<=0?`<span class="ldd">${d} kg ▼</span>`:`<span class="ldu">+${d} kg ▲</span>`;}return `<div class="le"><span class="ld">${e.date}</span><div style="display:flex;gap:8px;align-items:center;"><span class="lk">${e.kg} kg</span>${df}</div></div>`;}).join('');uETA();}
+function uBMI(kg){document.getElementById('bmi-now').textContent=(kg/(1.6*1.6)).toFixed(1);}
+function uWP(kg){document.getElementById('prog-weight').style.width=Math.max(0,Math.min(100,((53-kg)/6)*100))+'%';}
+function uETA(){if(wL.length<2)return;const f=wL[0],l=wL[wL.length-1],dd=(l.ts-f.ts)/(864e5),kd=f.kg-l.kg;if(kd<=0||dd<=0){document.getElementById('eta-box').innerHTML='<p style="font-size:13px;color:var(--text-muted);text-align:center;">Terus semangat! Konsistensi adalah kuncinya.</p>';return;}const rpd=kd/dd,rem=l.kg-47,dl=Math.round(rem/rpd),eta=new Date(Date.now()+dl*864e5),mo=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];document.getElementById('eta-box').innerHTML=`<div style="text-align:center;"><div style="font-size:28px;font-weight:700;color:var(--pink-strong);">${dl} hari</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">estimasi mencapai 47 kg</div><div style="font-size:13px;font-weight:600;color:var(--text);margin-top:8px;">Sekitar ${eta.getDate()} ${mo[eta.getMonth()]} ${eta.getFullYear()}</div><div style="font-size:11px;color:var(--text-faint);margin-top:4px;">laju ${(rpd*7).toFixed(2)} kg/minggu</div></div>`;}
+function rWC(){const cv=document.getElementById('weight-chart');if(!cv||!wL.length)return;const ctx=cv.getContext('2d'),W=cv.offsetWidth||300;cv.width=W;cv.height=160;ctx.clearRect(0,0,W,160);const data=wL.slice(-12),mnK=Math.min(...data.map(d=>d.kg),47)-0.5,mxK=Math.max(...data.map(d=>d.kg),53)+0.5,p={t:16,b:24,l:36,r:16},cw=W-p.l-p.r,ch=160-p.t-p.b;function fy(k){return p.t+ch-(k-mnK)/(mxK-mnK)*ch;}function fx(i){return p.l+(data.length===1?cw/2:i/(data.length-1)*cw);}ctx.strokeStyle='#fce4ef';ctx.lineWidth=1;[47,48,49,50,51,52,53].forEach(k=>{if(k>=mnK&&k<=mxK){ctx.beginPath();ctx.moveTo(p.l,fy(k));ctx.lineTo(p.l+cw,fy(k));ctx.stroke();ctx.fillStyle='#c2a0b0';ctx.font='10px DM Sans,sans-serif';ctx.fillText(k,2,fy(k)+4);}});ctx.strokeStyle='#e64980';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(p.l,fy(47));ctx.lineTo(p.l+cw,fy(47));ctx.stroke();ctx.setLineDash([]);if(data.length>1){ctx.beginPath();ctx.moveTo(fx(0),fy(data[0].kg));data.forEach((d,i)=>ctx.lineTo(fx(i),fy(d.kg)));ctx.lineTo(fx(data.length-1),p.t+ch);ctx.lineTo(fx(0),p.t+ch);ctx.closePath();ctx.fillStyle='rgba(230,73,128,0.08)';ctx.fill();}ctx.strokeStyle='#e64980';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();data.forEach((d,i)=>{i===0?ctx.moveTo(fx(i),fy(d.kg)):ctx.lineTo(fx(i),fy(d.kg));});ctx.stroke();data.forEach((d,i)=>{ctx.beginPath();ctx.arc(fx(i),fy(d.kg),4,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#e64980';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#6a1035';ctx.font='bold 10px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText(d.kg,fx(i),fy(d.kg)-8);ctx.fillStyle='#b87090';ctx.font='9px DM Sans,sans-serif';ctx.fillText(d.date.substring(0,5),fx(i),160-6);});}
+function init(){setDate();const q=QT[Math.floor(Math.random()*QT.length)];document.getElementById('quote-hari').textContent=q;document.getElementById('quote-rem').textContent=q;bC();bW();bSp();showMonth(1,document.querySelector('.mbtn'));bR();rWL();if(wL.length){const l=wL[wL.length-1];uBMI(l.kg);uWP(l.kg);}uS();}
+init();
+window.addEventListener('resize',()=>{if(document.getElementById('tab-progres').classList.contains('active'))rWC();});
+</script>
+</body>
+</html>
